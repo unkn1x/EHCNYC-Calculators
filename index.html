@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> | Dose Conversion & Duration Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #092e39;
+      --teal: #52b1cc;
+      --page: #f4f8fa;
+      --surface: #ffffff;
+      --surface-tint: #f8fcfd;
+      --line: #c8e2e9;
+      --ink: #173d48;
+      --muted: #587581;
+      --shadow: 0 8px 26px rgba(9, 46, 57, 0.08);
+      --left-shift-y: 0px;
+      --right-shift-y: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Hanken Grotesk", Arial, sans-serif;
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    .topbar {
+      position: relative;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 18px 24px;
+      text-align: center;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar__logo {
+      position: absolute;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    .topbar__logo-img {
+      display: block;
+      height: 44px;
+      width: auto;
+      max-width: 190px;
+      object-fit: contain;
+    }
+
+    .topbar__brand {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      font-weight: 800;
+      color: var(--teal);
+      text-transform: uppercase;
+    }
+
+    .topbar__title {
+      font-size: clamp(20px, 2.2vw, 28px);
+      margin: 4px 0 0;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .view-bar {
+      max-width: 1900px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .view-btn:hover {
+      border-color: var(--teal);
+    }
+
+    .view-btn[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .calculators-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 3px minmax(0, 1fr);
+      gap: 0;
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      align-items: stretch;
+    }
+
+    .calculators-grid[data-layout="dose"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calculators-grid[data-layout="dose"] .calculator-card--duration,
+    .calculators-grid[data-layout="dose"] .calculator-divider {
+      display: none;
+    }
+
+    .calculators-grid[data-layout="duration"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calculators-grid[data-layout="duration"] .calculator-card--dose,
+    .calculators-grid[data-layout="duration"] .calculator-divider {
+      display: none;
+    }
+
+    .calculator-card {
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calculator-card__header {
+      min-height: 92px;
+      padding: 16px 20px;
+      background: var(--surface-tint);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .calculator-card__title {
+      font-size: clamp(17px, 1.8vw, 23px);
+      line-height: 1.2;
+      color: var(--navy);
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .calculator-card__subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 5px 0 0;
+    }
+
+    .calculator-divider {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        var(--teal) 5%,
+        var(--navy) 50%,
+        var(--teal) 95%,
+        transparent 100%
+      );
+      margin: 12px;
+      border-radius: 3px;
+    }
+
+    .calculator-card__frame-wrap {
+      flex: 1 1 auto;
+      min-height: 820px;
+      height: calc(100vh - 210px);
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .calculator-card__frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--surface);
+      transform: translateY(var(--frame-shift-y, 0px));
+      transition: transform 0.15s ease;
+    }
+
+    .suite-note {
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: 0 24px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --left-shift-y: 0px;
+        --right-shift-y: 0px;
+      }
+
+      .topbar {
+        padding: 14px 16px;
+      }
+
+      .topbar__logo {
+        position: static;
+        transform: none;
+        margin-bottom: 8px;
+      }
+
+      .topbar__logo-img {
+        height: 38px;
+        max-width: 160px;
+      }
+
+      .calculators-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 14px;
+      }
+
+      .calculator-divider {
+        height: 3px;
+        margin: 0 8px;
+        background: linear-gradient(
+          to right,
+          transparent 0%,
+          var(--teal) 10%,
+          var(--navy) 50%,
+          var(--teal) 90%,
+          transparent 100%
+        );
+      }
+
+      .calculator-card__header {
+        min-height: 78px;
+      }
+
+      .calculator-card__frame-wrap {
+        height: 860px;
+        min-height: 680px;
+      }
+
+      .calculator-card__frame {
+        height: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar__logo" href="#top" aria-label="Elite Health Center NYC Home">
+      <img
+        class="topbar__logo-img"
+        src="0a05765a-5d8f-40b0-872b-3d1c65126be7.webp"
+        alt="Elite Health Center NYC Logo"
+      >
+    </a>
+    <div class="topbar__brand"></div>
+    <h1 class="topbar__title">Dose Conversion & Duration Calculator</h1>
+  </header>
+
+  <nav class="view-bar" aria-label="Calculator layout options">
+    <button type="button" class="view-btn" data-view="dose" aria-pressed="true">Dose Conversion Calculator</button>
+    <button type="button" class="view-btn" data-view="duration" aria-pressed="false">Duration For Treatment</button>
+  </nav>
+
+  <main class="calculators-grid" id="calculatorGrid" data-layout="dose">
+    <section class="calculator-card calculator-card--dose" aria-labelledby="dose-calculator-title">
+      <div class="calculator-card__header">
+        <h2 class="calculator-card__title" id="dose-calculator-title">Dose Conversion Calculator</h2>
+        <p class="calculator-card__subtitle">Medication dose and syringe-unit conversion</p>
+      </div>
+      <div class="calculator-card__frame-wrap">
+        <iframe
+          class="calculator-card__frame"
+          title="Dose Conversion Calculator"
+          src="https://unkn1x.github.io/Dose-Conversion/"
+          loading="eager"
+          allow="clipboard-read; clipboard-write"
+        ></iframe>
+      </div>
+    </section>
+
+    <div class="calculator-divider" role="separator" aria-orientation="vertical" aria-label="Calculator separator"></div>
+
+    <section class="calculator-card calculator-card--duration" aria-labelledby="duration-calculator-title">
+      <div class="calculator-card__header">
+        <h2 class="calculator-card__title" id="duration-calculator-title">Duration For Treatment</h2>
+        <p class="calculator-card__subtitle">Estimate how many weeks the medication supply will last</p>
+      </div>
+      <div class="calculator-card__frame-wrap">
+        <iframe
+          class="calculator-card__frame"
+          title="Duration Calculator"
+          src="https://unkn1x.github.io/Calculate-of-weeks-Patient/"
+          loading="eager"
+        ></iframe>
+      </div>
+    </section>
+  </main>
+
+  <p class="suite-note">
+    Each calculator runs independently in its own frame so its inputs and calculations stay separate. An active internet connection is required to load both calculators.
+  </p>
+
+  <script>
+    (function () {
+      const grid = document.getElementById("calculatorGrid");
+      const buttons = document.querySelectorAll(".view-btn");
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const view = btn.dataset.view;
+          grid.dataset.layout = view;
+
+          buttons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button === btn));
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
